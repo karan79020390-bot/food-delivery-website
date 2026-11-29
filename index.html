@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foodie - Food Delivery</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#fafafa;color:#222}
+header{background:#fff;padding:18px 6%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px #ddd;position:sticky;top:0}
+.logo{font-size:25px;font-weight:bold;color:#f15a24}
+header button,.order{background:#f15a24;color:white;border:0;padding:12px 18px;border-radius:9px}
+.hero{padding:45px 7%;background:#fff0e8;text-align:center}
+.hero h1{font-size:34px;margin-bottom:12px}
+.hero p{color:#666;margin-bottom:20px}
+.search{width:90%;max-width:450px;padding:15px;border:1px solid #ddd;border-radius:10px;font-size:16px}
+h2{padding:25px 6% 15px}
+.categories{display:flex;gap:12px;padding:0 6%;overflow:auto}
+.cat{background:white;border:1px solid #eee;border-radius:20px;padding:12px 18px;white-space:nowrap;cursor:pointer}
+.cat.active{background:#f15a24;color:white}
+.foods{padding:20px 6%;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+.card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 3px 15px #ddd}
+.card img{width:100%;height:160px;object-fit:cover}
+.info{padding:15px}
+.info p{color:#777;margin:9px 0}
+.price{font-weight:bold;color:#f15a24;font-size:19px}
+.order{width:100%;margin-top:12px;cursor:pointer}
+.cart{margin:20px 6%;padding:20px;background:#fff;border-radius:15px;box-shadow:0 3px 12px #ddd}
+footer{text-align:center;padding:25px;background:#222;color:white;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">🍔 Foodie</div>
+<button onclick="document.getElementById('cart').scrollIntoView()">🛒 Cart (<span id="count">0</span>)</button>
+</header>
+
+<section class="hero">
+<h1>Delicious Food, Delivered Fast!</h1>
+<p>Order your favourite food at your doorstep.</p>
+<input class="search" id="search" placeholder="Search Pizza, Burger..." oninput="showFood()">
+</section>
+
+<h2>Explore Categories</h2>
+<div class="categories">
+<button class="cat active" onclick="filter('All',this)">All</button>
+<button class="cat" onclick="filter('Pizza',this)">🍕 Pizza</button>
+<button class="cat" onclick="filter('Burger',this)">🍔 Burger</button>
+<button class="cat" onclick="filter('Biryani',this)">🍛 Biryani</button>
+<button class="cat" onclick="filter('Drinks',this)">🥤 Drinks</button>
+</div>
+
+<h2>Popular Dishes</h2>
+<div class="foods" id="foods"></div>
+
+<div class="cart" id="cart">
+<h2>Your Cart 🛒</h2>
+<div id="items">Your cart is empty.</div>
+<h3 id="total">Total: ₹0</h3>
+<button class="order" onclick="checkout()">Place Order</button>
+</div>
+
+<footer>
+<h3>🍔 Foodie</h3>
+<p>Made with ❤️ for food lovers</p>
+<p>© 2026 Foodie. All rights reserved.</p>
+</footer>
+
+<script>
+const menu=[
+{name:"Cheese Pizza",cat:"Pizza",price:199,emoji:"🍕"},
+{name:"Classic Burger",cat:"Burger",price:129,emoji:"🍔"},
+{name:"Chicken Biryani",cat:"Biryani",price:249,emoji:"🍛"},
+{name:"Cold Coffee",cat:"Drinks",price:99,emoji:"🥤"},
+{name:"Veg Pizza",cat:"Pizza",price:179,emoji:"🍕"},
+{name:"Double Burger",cat:"Burger",price:189,emoji:"🍔"}
+];
+let selected="All",cart=[];
+function showFood(){
+let q=document.getElementById("search").value.toLowerCase();
+let data=menu.filter(f=>(selected==="All"||f.cat===selected)&&f.name.toLowerCase().includes(q));
+document.getElementById("foods").innerHTML=data.map(f=>`
+<div class="card">
+<div style="height:160px;display:grid;place-items:center;background:#fff0e8;font-size:75px">${f.emoji}</div>
+<div class="info">
+<h3>${f.name}</h3>
+<p>Fresh and delicious food</p>
+<span class="price">₹${f.price}</span>
+<button class="order" onclick="add('${f.name}')">Add to Cart +</button>
+</div></div>`).join("")||"No food found";
+}
+function filter(c,b){
+selected=c;
+document.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+showFood();
+}
+function add(name){
+let f=menu.find(x=>x.name===name);
+cart.push(f);
+updateCart();
+}
+function updateCart(){
+document.getElementById("count").innerText=cart.length;
+document.getElementById("items").innerHTML=cart.length?
+cart.map((f,i)=>`${f.emoji} ${f.name} - ₹${f.price} <button onclick="removeItem(${i})">❌</button>`).join("<br><br>"):"Your cart is empty.";
+document.getElementById("total").innerText="Total: ₹"+cart.reduce((s,f)=>s+f.price,0);
+}
+function removeItem(i){cart.splice(i,1);updateCart()}
+function checkout(){
+if(!cart.length)return alert("Please add food to your cart!");
+alert("Demo website: Online payment and delivery are not connected yet.");
+}
+showFood();
+</script>
+</body>
+</html>
